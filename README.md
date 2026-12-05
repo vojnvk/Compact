@@ -1,37 +1,51 @@
 # Compact
 
-Rychlý kompresor videí a obrázků na velikost, kterou si zvolíš. Windows, 64bit.
+A fast video and image compressor that gets your files under the size you choose. Windows, 64-bit.
 
-## Stažení
+![Compact showing a finished batch of videos and images](docs/screenshot.png)
 
-V [Releases](https://github.com/vojnvk/Compact/releases/latest):
+## Download
 
-- **Compact-Portable-x.y.z.exe**: bez instalace, stačí spustit (start trvá pár sekund, protože se rozbaluje).
-- **Compact-Setup-x.y.z.exe**: instalátor se zástupcem na ploše, spouští se rychleji.
+Grab the latest build from [Releases](https://github.com/vojnvk/Compact/releases/latest):
 
-Aplikace není digitálně podepsaná, takže Windows může při prvním spuštění ukázat SmartScreen.
-Klikni na **Další informace → Přesto spustit**.
+- **Compact-Portable-x.y.z.exe**: no installation, just run it. Startup takes a few seconds because it unpacks itself first.
+- **Compact-Setup-x.y.z.exe**: installer with a desktop shortcut. Starts faster.
 
-## Co umí
+The app is not code-signed, so Windows may show a SmartScreen warning the first time you run it.
+Click **More info → Run anyway**.
 
-- Cílová velikost zvlášť pro videa a obrázky, presety (Discord, Nitro, WhatsApp, e-mail, web, mini)
-- Video přes GPU (NVENC / QSV / AMF) nebo CPU, H.264 / H.265
-- Obrázky do JPG, WebP nebo AVIF
-- Originály se nepřepisují
+## Features
 
-## Vývoj
+- Separate size limits for videos and images, with presets for Discord, Discord Nitro, WhatsApp, e-mail, web and a "mini" size
+- Video encoding on the GPU (NVENC, Quick Sync or AMF) or on the CPU with two passes, in H.264 or H.265
+- Resolution and frame rate are lowered automatically when the limit is tight
+- Images are saved as JPG, WebP or AVIF at the highest quality that fits
+- Drag and drop whole batches
+- Originals are never overwritten
+
+## Supported input
+
+| Type | Formats |
+| --- | --- |
+| Video | mp4, mov, mkv, avi, webm, wmv, flv, m4v, mpg, mpeg, ts, m2ts, 3gp |
+| Image | jpg, jpeg, png, webp, avif, tif, tiff, gif |
+
+Videos always come out as MP4 with the first audio track; subtitles are dropped. HEIC is not supported, and HDR video is not tone-mapped.
+
+## Development
 
 ```bash
 npm install
-npm start      # spustí aplikaci
-npm test       # testy kompresního enginu
-npm run dist   # instalátor a portable verze do dist/
+npm start      # run the app
+npm test       # test the compression engine
+npm run dist   # build the installer and the portable version into dist/
 ```
 
-Nový release vytvoří push tagu `v*` (GitHub Actions).
+Pushing a `v*` tag builds a new release with GitHub Actions.
 
-## Použité součásti
+## Built with
 
-- [FFmpeg](https://ffmpeg.org/) přes [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static), build od [gyan.dev](https://www.gyan.dev/ffmpeg/builds/), licence GPL (text a zdroje jsou přiloženy u binárky)
+- [Electron](https://www.electronjs.org/)
+- [FFmpeg](https://ffmpeg.org/) through [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static), build by [gyan.dev](https://www.gyan.dev/ffmpeg/builds/), GPL licensed (the license text and source information ship next to the binary)
 - [sharp](https://sharp.pixelplumbing.com/)
-- Fonty [Geist](https://vercel.com/font), SIL OFL (`fonts/OFL.txt`)
+- [Geist](https://vercel.com/font) fonts, SIL Open Font License (`fonts/OFL.txt`)
