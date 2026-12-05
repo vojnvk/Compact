@@ -1,0 +1,29 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create $env:GITHUB_REF_NAME
+          (Get-Item dist/Compact-Portable-*.exe).FullName
+          (Get-Item dist/Compact-Setup-*.exe).FullName
+          --title "Compact $env:GITHUB_REF_NAME"
+          --notes "Portable = spustit bez instalace. Setup = instalator. Appka neni podepsana: pri SmartScreenu klikni na Dalsi informace a Presto spustit."

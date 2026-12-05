@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'">
+<title>Compact</title>
+<style>
+  @font-face { font-family: Geist; font-weight: 100 900; src: url(fonts/geist-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: Geist; font-weight: 100 900; src: url(fonts/geist-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url(fonts/geist-mono-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Geist Mono'; font-weight: 100 900; src: url(fonts/geist-mono-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+  :root {
+    color-scheme: dark;
+    --accent: #ff5b14;
+    --mono: 'Geist Mono', ui-monospace, monospace;
+    --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+    --ease-press: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ease-fan: cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: #0b0b0c; color: #ededee; font: 14px Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { height: 100vh; display: flex; gap: 12px; padding: 12px; overflow: hidden; user-select: none; -webkit-app-region: drag; }
+  button, input { font: inherit; color: inherit; }
+  button { padding: 0; border: 0; background: transparent; cursor: pointer; transition: background-color .15s ease, color .15s ease, border-color .15s ease, filter .15s ease, transform .15s var(--ease-press); }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  button:disabled { cursor: default; }
+  svg { flex: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  aside { width: clamp(252px, 36vw, 300px); flex: none; display: flex; flex-direction: column; min-height: 0; background: #151516; border: 1px solid #222224; border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+  .titlebar { flex: none; display: flex; padding: 16px 18px 0; }
+  .lights { display: flex; gap: 8px; -webkit-app-region: no-drag; }
+  .lights button { width: 12px; height: 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: default; color: transparent; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.25); }
+  .lights:hover button, .lights button:focus-visible { color: rgba(0,0,0,.6); }
+  #winClose { background: #ff5f57; }
+  #winMin { background: #febc2e; }
+  #winMax { background: #28c840; }
+
+  .settings { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 26px; padding: 18px; -webkit-app-region: no-drag; }
+  section { display: flex; flex-direction: column; gap: 10px; }
+  .caption { font-size: 12px; font-weight: 500; color: #8d8d93; }
+  .hint { font-size: 12px; color: #7d7d83; line-height: 1.4; text-wrap: pretty; }
+
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; padding: 3px; background: #0f0f10; border: 1px solid #202022; border-radius: 11px; }
+  .seg button { min-height: 28px; border-radius: 8px; font-size: 12.5px; font-weight: 500; color: #7d7d83; white-space: nowrap; }
+  .seg button:hover { color: #d6d6d9; }
+  .seg button[aria-checked=true], .seg button[aria-pressed=true] { background: #252527; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 2px 6px rgba(0,0,0,.45); }
+  .seg.two button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 6px 4px; }
+  .seg small { font-size: 10.5px; font-weight: 400; color: #7d7d83; }
+  #presets { position: relative; border-radius: 12px; }
+  #presets button { position: relative; z-index: 1; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+  #presets button[aria-pressed=true] { color: var(--accent); background: transparent; box-shadow: none; }
+  /* Sliding backgrounds: one follows the pointer, one rests under the selected preset. */
+  .pill { position: absolute; top: 3px; left: 0; height: 36px; border-radius: 9px; opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(0.3, 1.2, 0.5, 1), opacity .15s ease; }
+  .pill.jump { transition-property: opacity; }
+  #pillHover { background: rgba(255,255,255,.05); }
+  #pillOn { background: #252527; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 2px 6px rgba(0,0,0,.45); }
+
+  .limit { display: flex; flex-direction: column; gap: 12px; }
+  .limit-head { display: flex; align-items: flex-start; gap: 10px; }
+  .limit-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .limit-title { font-size: 13.5px; font-weight: 500; }
+  .limit-value { flex: none; display: flex; font: 500 15px/22px var(--mono); color: #fff; padding: 2px 0; white-space: pre; cursor: default; }
+  .limit-value:active:not(:disabled) { transform: none; }
+  /* Odometer: every digit is a drum with 0-9 around it. */
+  .odo { position: relative; width: 1ch; height: 22px; overflow: hidden; mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); }
+  .drum { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .drum span { position: absolute; inset: 0; text-align: center; backface-visibility: hidden; }
+  .limit-input { flex: none; width: 92px; height: 26px; padding: 0 8px; text-align: right; font: 500 14px var(--mono); color: #fff; background: #0f0f10; border: 1px solid var(--accent); border-radius: 7px; outline: none; }
+  .slider { position: relative; height: 18px; cursor: pointer; touch-action: none; border-radius: 9px; }
+  .track, .fill { position: absolute; left: 0; top: 7px; height: 4px; border-radius: 2px; }
+  .track { right: 0; background: #26262a; }
+  .fill { background: var(--accent); }
+  .thumb { position: absolute; top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #f4f4f5; box-shadow: 0 1px 3px rgba(0,0,0,.7), 0 0 0 4px rgba(11,11,12,.6); }
+  .fill { transition: width .6s cubic-bezier(0.645, 0.045, 0.355, 1); }
+  .thumb { transition: left .6s cubic-bezier(0.645, 0.045, 0.355, 1); }
+  .slider.dragging .fill, .slider.dragging .thumb { transition: none; }
+  .scale { display: flex; justify-content: space-between; margin-top: -4px; font: 11px var(--mono); color: #5c5c62; }
+
+  .folder { display: flex; align-items: center; gap: 6px; }
+  #outDir { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; background: #0f0f10; border: 1px solid #202022; border-radius: 10px; color: #ededee; text-align: left; }
+  #outDir:hover { border-color: #36363a; }
+  #outDir svg { color: #8d8d93; }
+  #outDir span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+  #outReset { width: 34px; height: 34px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: #7d7d83; }
+  #outReset:hover { color: #fff; background: #1c1c1e; }
+
+  #advToggle { display: flex; align-items: center; gap: 8px; color: #8d8d93; text-align: left; }
+  #advToggle:hover { color: #ededee; }
+  #advToggle:active { transform: none; }
+  #advSummary { flex: 1; min-width: 0; font-size: 12px; color: #5f5f65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+  #advToggle svg { margin-left: auto; transition: transform .2s ease; }
+  #advToggle[aria-expanded=true] svg { transform: rotate(180deg); }
+  #adv { display: flex; flex-direction: column; gap: 14px; animation: reveal .2s var(--ease-out); }
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .field > span:first-child { font-size: 12.5px; color: #c9c9cc; }
+  #format button { font-size: 12px; }
+
+  footer { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 14px 18px 16px; border-top: 1px solid #1f1f21; -webkit-app-region: no-drag; }
+  .actions { display: flex; gap: 6px; }
+  #go { flex: 1; min-width: 0; height: 40px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; background: var(--accent); color: #140700; font-weight: 600; letter-spacing: -.005em; }
+  #go:hover:not(:disabled) { filter: brightness(1.06); }
+  #go:disabled { background: #222224; color: #66666c; }
+  #clear { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid #26262a; background: #1a1a1c; color: #a9a9ae; }
+  #clear:hover:not(:disabled) { background: #222225; color: #ff8a7e; }
+  #clear:disabled { color: #4f4f55; }
+  #stop { height: 32px; border-radius: 9px; color: #ff8a7e; font-size: 13px; }
+  #stop:hover { background: #1c1c1e; }
+
+  main { flex: 1; min-width: 0; min-height: 0; position: relative; display: flex; flex-direction: column; background: #111112; border: 1px solid #1f1f21; border-radius: 16px; overflow: hidden; -webkit-app-region: no-drag; }
+  #drop { flex: 1; margin: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; border: 1.5px dashed #2a2a2d; border-radius: 12px; text-align: center; }
+  #drop:active { transform: none !important; }
+  #drop:focus-visible { border-color: var(--accent); outline: none; }
+  .fan { display: block; position: relative; width: 200px; height: 118px; }
+  .card { position: absolute; left: 71px; top: 14px; width: 58px; height: 74px; border-radius: 11px; background: #18181a; border: 1px solid #2a2a2d; display: flex; align-items: flex-end; padding: 9px; color: #8d8d93; transform-origin: 50% 120%; transition: transform .35s var(--ease-fan), border-color .2s ease; }
+  .card.left { transform: translateX(-24px) rotate(-9deg); }
+  .card.right { justify-content: flex-end; transform: translateX(24px) rotate(9deg); }
+  .card.center { left: 68px; top: 10px; width: 64px; height: 82px; padding: 0; align-items: center; justify-content: center; border-radius: 12px; background: #202023; border-color: #333337; color: var(--accent); box-shadow: 0 14px 30px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); }
+  .fan:hover .left { transform: translateX(-36px) rotate(-14deg); }
+  .fan:hover .right { transform: translateX(36px) rotate(14deg); }
+  .fan:hover .center { transform: translateY(-5px); }
+  .over .left { transform: translateX(-46px) rotate(-18deg); }
+  .over .right { transform: translateX(46px) rotate(18deg); }
+  .over .center { transform: translateY(-10px) scale(1.04); border-color: var(--accent); }
+  #drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .drop-text { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 320px; }
+  .drop-title { font-size: 19px; font-weight: 600; letter-spacing: -.02em; text-wrap: balance; }
+  .drop-sub { font-size: 13px; color: #8d8d93; line-height: 1.45; text-wrap: pretty; }
+
+  #files { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .head { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 20px; border-bottom: 1px solid #1d1d1f; }
+  .summary { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #headCount { font-weight: 500; }
+  #headNote { color: #7d7d83; white-space: pre; }
+  .head button { flex: none; height: 30px; padding: 0 10px; display: flex; align-items: center; gap: 6px; border-radius: 8px; color: #c9c9cc; font-size: 12.5px; }
+  .head button:hover { background: #1c1c1e; color: #fff; }
+  .bar { height: 2px; border-radius: 1px; background: #232326; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform .2s linear; }
+  #overall { flex: none; margin-top: -1px; border-radius: 0; }
+  .bar.indet i { width: 40%; transform: none; animation: indet 1.1s ease-in-out infinite; }
+  #list { flex: 1; min-height: 0; overflow: auto; padding: 4px 0 10px; }
+  .item { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; column-gap: 14px; align-items: start; padding: 11px 12px 11px 20px; border-bottom: 1px solid #19191b; animation: reveal .2s var(--ease-out); }
+  .icon { display: flex; justify-content: center; margin-top: 1px; color: #6c6c72; }
+  .icon.failed { color: #ff6b5e; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #2a2a2d; border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  .body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .name, .info, .err-short { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .name { font-size: 13.5px; }
+  .info { font-size: 12px; color: #7d7d83; font-variant-numeric: tabular-nums; }
+  .info.running { color: #a9a9ae; }
+  .info b { font-weight: 400; color: #d6d6d9; }
+  .body .bar { margin-top: 4px; }
+  .err-row { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .err-short { flex: 1; min-width: 0; font-size: 12px; color: #ff8a7e; user-select: text; }
+  .err-toggle { flex: none; color: #8d8d93; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
+  .err-toggle:hover { color: #fff; }
+  pre { margin: 4px 0 0; padding: 10px 12px; background: #0c0c0d; border: 1px solid #1f1f21; border-radius: 8px; font: 11.5px/1.55 var(--mono); color: #ff9c92; white-space: pre-wrap; word-break: break-word; max-height: 120px; overflow: auto; user-select: text; }
+  .side { display: flex; align-items: center; gap: 2px; }
+  .pct { font: 500 13px/28px var(--mono); color: var(--accent); padding: 0 8px 0 4px; }
+  .skipped { font-size: 12px; line-height: 28px; color: #6c6c72; padding: 0 8px 0 4px; }
+  .side button { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 7px; color: #7d7d83; }
+  .side button:hover { background: #1c1c1e; color: #fff; }
+
+  #overlay { position: absolute; inset: 8px; border: 1.5px dashed var(--accent); border-radius: 12px; background: rgba(17,17,18,.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; pointer-events: none; animation: fade .15s ease; }
+
+  #tip { position: fixed; z-index: 50; pointer-events: none; min-width: 150px; padding: 9px 11px; display: flex; flex-direction: column; gap: 6px; background: #202022; border: 1px solid #2e2e31; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.55); transform-origin: top left; animation: pop .125s var(--ease-out); }
+  #tipName { font-size: 12.5px; font-weight: 600; }
+  .tip-grid { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 12px; color: #8d8d93; }
+  .tip-grid b { font: 400 12px var(--mono); color: #ededee; text-align: right; }
+
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-thumb { background: #2c2c30; border-radius: 5px; border: 3px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: #45454a; }
+  /* Tiling window managers can force the window narrower than its minimum. */
+  @media (max-width: 619px) {
+    body { flex-direction: column; }
+    aside { width: auto; flex: 0 1 auto; max-height: 55%; }
+    main { min-height: 180px; }
+    #drop { gap: 8px; padding: 12px; overflow: hidden; }
+    #drop .fan, #drop .drop-sub { display: none; }
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes indet { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+  @keyframes reveal { from { opacity: 0; transform: translateY(4px); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.97); } }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) {
+    button, .card, .bar i, #advToggle svg { transition-property: background-color, color, border-color; }
+    button:active:not(:disabled) { transform: none; }
+    #adv, .item, #tip { animation: fade .2s ease; }
+    .spin { animation: pulse 1.4s ease-in-out infinite; }
+    .bar.indet i { width: 100%; animation: pulse 1.4s ease-in-out infinite; }
+    .pill, .fill, .thumb { transition-property: opacity; }
+  }
+</style>
+</head>
+<body>
+  <aside>
+    <div class="titlebar">
+      <div class="lights">
+        <button id="winClose" aria-label="Close"><svg width="6" height="6" viewBox="0 0 6 6" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M.8.8l4.4 4.4M5.2.8.8 5.2"/></svg></button>
+        <button id="winMin" aria-label="Minimize"><svg width="6" height="6" viewBox="0 0 6 6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><path d="M.6 3h4.8"/></svg></button>
+        <button id="winMax" aria-label="Maximize"><svg width="6" height="6" viewBox="0 0 6 6" fill="currentColor"><path d="M1 1h2.6L1 3.6zM5 5H2.4L5 2.4z"/></svg></button>
+      </div>
+    </div>
+
+    <div class="settings">
+      <section>
+        <span class="caption">Preset</span>
+        <div id="presets" class="seg">
+          <span class="pill" id="pillHover"></span>
+          <span class="pill" id="pillOn"></span>
+          <button data-preset="0" aria-label="Discord"><svg width="19" height="19" viewBox="0 0 640 512" fill="currentColor"><path d="M524.5 69.8a1.5 1.5 0 0 0 -.8-.7A485.1 485.1 0 0 0 404.1 32a1.8 1.8 0 0 0 -1.9 .9 337.5 337.5 0 0 0 -14.9 30.6 447.8 447.8 0 0 0 -134.4 0 309.5 309.5 0 0 0 -15.1-30.6 1.9 1.9 0 0 0 -1.9-.9A483.7 483.7 0 0 0 116.1 69.1a1.7 1.7 0 0 0 -.8 .7C39.1 183.7 18.2 294.7 28.4 404.4a2 2 0 0 0 .8 1.4A487.7 487.7 0 0 0 176 479.9a1.9 1.9 0 0 0 2.1-.7A348.2 348.2 0 0 0 208.1 430.4a1.9 1.9 0 0 0 -1-2.6 321.2 321.2 0 0 1 -45.9-21.9 1.9 1.9 0 0 1 -.2-3.1c3.1-2.3 6.2-4.7 9.1-7.1a1.8 1.8 0 0 1 1.9-.3c96.2 43.9 200.4 43.9 295.5 0a1.8 1.8 0 0 1 1.9 .2c2.9 2.4 6 4.9 9.1 7.2a1.9 1.9 0 0 1 -.2 3.1 301.4 301.4 0 0 1 -45.9 21.8 1.9 1.9 0 0 0 -1 2.6 391.1 391.1 0 0 0 30 48.8 1.9 1.9 0 0 0 2.1 .7A486 486 0 0 0 610.7 405.7a1.9 1.9 0 0 0 .8-1.4C623.7 277.6 590.9 167.5 524.5 69.8zM222.5 337.6c-29 0-52.8-26.6-52.8-59.2S193.1 219.1 222.5 219.1c29.7 0 53.3 26.8 52.8 59.2C275.3 311 251.9 337.6 222.5 337.6zm195.4 0c-29 0-52.8-26.6-52.8-59.2S388.4 219.1 417.9 219.1c29.7 0 53.3 26.8 52.8 59.2C470.7 311 447.5 337.6 417.9 337.6z"></path></svg></button>
+          <button data-preset="1" aria-label="Discord Nitro"><svg width="21" height="19" viewBox="0 0 700 560" fill="currentColor"><g transform="translate(0,48)"><path d="M524.5 69.8a1.5 1.5 0 0 0 -.8-.7A485.1 485.1 0 0 0 404.1 32a1.8 1.8 0 0 0 -1.9 .9 337.5 337.5 0 0 0 -14.9 30.6 447.8 447.8 0 0 0 -134.4 0 309.5 309.5 0 0 0 -15.1-30.6 1.9 1.9 0 0 0 -1.9-.9A483.7 483.7 0 0 0 116.1 69.1a1.7 1.7 0 0 0 -.8 .7C39.1 183.7 18.2 294.7 28.4 404.4a2 2 0 0 0 .8 1.4A487.7 487.7 0 0 0 176 479.9a1.9 1.9 0 0 0 2.1-.7A348.2 348.2 0 0 0 208.1 430.4a1.9 1.9 0 0 0 -1-2.6 321.2 321.2 0 0 1 -45.9-21.9 1.9 1.9 0 0 1 -.2-3.1c3.1-2.3 6.2-4.7 9.1-7.1a1.8 1.8 0 0 1 1.9-.3c96.2 43.9 200.4 43.9 295.5 0a1.8 1.8 0 0 1 1.9 .2c2.9 2.4 6 4.9 9.1 7.2a1.9 1.9 0 0 1 -.2 3.1 301.4 301.4 0 0 1 -45.9 21.8 1.9 1.9 0 0 0 -1 2.6 391.1 391.1 0 0 0 30 48.8 1.9 1.9 0 0 0 2.1 .7A486 486 0 0 0 610.7 405.7a1.9 1.9 0 0 0 .8-1.4C623.7 277.6 590.9 167.5 524.5 69.8zM222.5 337.6c-29 0-52.8-26.6-52.8-59.2S193.1 219.1 222.5 219.1c29.7 0 53.3 26.8 52.8 59.2C275.3 311 251.9 337.6 222.5 337.6zm195.4 0c-29 0-52.8-26.6-52.8-59.2S388.4 219.1 417.9 219.1c29.7 0 53.3 26.8 52.8 59.2C470.7 311 447.5 337.6 417.9 337.6z"></path></g><polygon points="620,0 660,60 700,100 660,140 620,200 580,140 540,100 580,60" style="fill:var(--accent)"></polygon></svg></button>
+          <button data-preset="2" aria-label="WhatsApp"><svg width="17" height="19" viewBox="0 0 448 512" fill="currentColor"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"></path></svg></button>
+          <button data-preset="3" aria-label="E-mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"></path></svg></button>
+          <button data-preset="4" aria-label="Web"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.004 9.004 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"></path></svg></button>
+          <button data-preset="5" aria-label="Mini"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9V4.5M9 9H4.5M9 9 3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5 5.25 5.25"></path></svg></button>
+        </div>
+      </section>
+
+      <section style="gap:22px">
+        <div class="limit" data-limit="v">
+          <div class="limit-head">
+            <div class="limit-text"><span class="limit-title">Video limit</span><span class="hint">Every video ends up under this size.</span></div>
+            <button class="limit-value" title="Double-click to type a size"></button>
+            <input class="limit-input" aria-label="Video limit, e.g. 10 MB" hidden>
+          </div>
+          <div class="slider" role="slider" tabindex="0" aria-label="Video limit"><div class="track"></div><div class="fill"></div><div class="thumb"></div></div>
+          <div class="scale"><span>1 MB</span><span>100 MB</span></div>
+        </div>
+        <div class="limit" data-limit="i">
+          <div class="limit-head">
+            <div class="limit-text"><span class="limit-title">Image limit</span><span class="hint">Larger photos get shrunk to fit. Smaller ones stay untouched.</span></div>
+            <button class="limit-value" title="Double-click to type a size"></button>
+            <input class="limit-input" aria-label="Image limit, e.g. 500 KB" hidden>
+          </div>
+          <div class="slider" role="slider" tabindex="0" aria-label="Image limit"><div class="track"></div><div class="fill"></div><div class="thumb"></div></div>
+          <div class="scale"><span>50 KB</span><span>20 MB</span></div>
+        </div>
+      </section>
+
+      <section>
+        <span class="caption">Save to</span>
+        <div class="seg" role="radiogroup" aria-label="Save to">
+          <button id="outNext" role="radio" style="height:30px">Next to originals</button>
+          <button id="outOne" role="radio" style="height:30px">One folder</button>
+        </div>
+        <div class="folder" id="folderRow" hidden>
+          <button id="outDir"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg><span></span></button>
+          <button id="outReset" aria-label="Save next to originals" title="Save next to originals"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6l12 12"/></svg></button>
+        </div>
+        <span class="hint" id="outHint"></span>
+      </section>
+
+      <section style="gap:14px">
+        <button id="advToggle" aria-expanded="false">
+          <span class="caption" style="color:inherit">Advanced</span>
+          <span id="advSummary"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+        </button>
+        <div id="adv" hidden>
+          <div class="field">
+            <span>Video codec</span>
+            <div class="seg two" id="codec" role="radiogroup" aria-label="Video codec">
+              <button role="radio" data-value="h264">H.264<small>plays everywhere</small></button>
+              <button role="radio" data-value="hevc">H.265<small>better quality</small></button>
+            </div>
+          </div>
+          <div class="field">
+            <span>Encoding</span>
+            <div class="seg two" id="speed" role="radiogroup" aria-label="Encoding">
+              <button role="radio" data-value="gpu">Fast<small>GPU</small></button>
+              <button role="radio" data-value="cpu">Best quality<small>CPU, two passes</small></button>
+            </div>
+          </div>
+          <div class="field">
+            <span>Image format</span>
+            <div class="seg" id="format" role="radiogroup" aria-label="Image format">
+              <button role="radio" data-value="auto">Auto</button>
+              <button role="radio" data-value="jpg">JPG</button>
+              <button role="radio" data-value="webp">WebP</button>
+              <button role="radio" data-value="avif">AVIF</button>
+            </div>
+            <span class="hint" id="formatHint"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div class="actions">
+        <button id="go" disabled><span id="goLabel">Process</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg></button>
+        <button id="clear" aria-label="Clear list" title="Clear list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg></button>
+      </div>
+      <button id="stop" hidden>Cancel all</button>
+    </footer>
+  </aside>
+
+  <main>
+    <button id="drop" aria-label="Add videos and images">
+      <span class="fan">
+        <span class="card left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"/></svg></span>
+        <span class="card right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg></span>
+        <span class="card center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9V4.5M9 9H4.5M9 9 3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5 5.25 5.25"/></svg></span>
+      </span>
+      <span class="drop-text">
+        <span class="drop-title" id="dropTitle">Throw your heavy files in</span>
+        <span class="drop-sub" id="dropSub"></span>
+      </span>
+    </button>
+
+    <div id="files" hidden>
+      <div class="head">
+        <span class="summary"><span id="headCount"></span><span id="headNote"></span></span>
+        <button id="openDir" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 9.776c.112-.017.227-.026.344-.026h15.812c.117 0 .232.009.344.026m-16.5 0a2.25 2.25 0 0 0-1.883 2.542l.857 6a2.25 2.25 0 0 0 2.227 1.932H19.05a2.25 2.25 0 0 0 2.227-1.932l.857-6a2.25 2.25 0 0 0-1.883-2.542m-16.5 0V6A2.25 2.25 0 0 1 6 3.75h3.879a1.5 1.5 0 0 1 1.06.44l2.122 2.12a1.5 1.5 0 0 0 1.06.44H18A2.25 2.25 0 0 1 20.25 9v.776"/></svg>Open folder</button>
+        <button id="add"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4.5v15m7.5-7.5h-15"/></svg>Add files</button>
+      </div>
+      <div class="bar" id="overall" role="progressbar" aria-label="Batch progress" hidden><i></i></div>
+      <div id="list"></div>
+    </div>
+
+    <div id="overlay" class="over" hidden>
+      <span class="fan">
+        <span class="card left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"/></svg></span>
+        <span class="card right"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z"/></svg></span>
+        <span class="card center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4.5v15m7.5-7.5h-15"/></svg></span>
+      </span>
+      <span class="drop-text"><span class="drop-title">Let go to add</span><span class="drop-sub" id="overSub"></span></span>
+    </div>
+  </main>
+
+  <div id="tip" role="tooltip" hidden>
+    <span id="tipName"></span>
+    <div class="tip-grid"><span>Video</span><b id="tipV"></b><span>Image</span><b id="tipI"></b></div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
